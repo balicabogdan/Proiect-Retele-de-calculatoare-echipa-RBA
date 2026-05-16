@@ -1,0 +1,11 @@
+
+
+services:
+  semaphore-server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: semaphore_server
+    ports:
+      - "9999:9999"
+    restart: unless-stopped
