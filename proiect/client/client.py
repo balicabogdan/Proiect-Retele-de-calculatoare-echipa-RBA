@@ -72,6 +72,9 @@ def display_message(msg):
     elif t == "error":
         print(f"\nEROARE: {msg.get('message', '')}")
 
+    elif t == "shutdown":
+        print(f"\nSERVER INCHIS: {msg.get('message', 'Serverul a fost inchis.')}")
+
     print(">> ", end="", flush=True)
 
 
@@ -85,6 +88,7 @@ def recv_loop(sock):
             if not data:
                 print("\nServerul a inchis conexiunea.")
                 break
+            
             buffer += data.decode()
             while "\n" in buffer:
                 line, buffer = buffer.split("\n", 1)
@@ -97,7 +101,10 @@ def recv_loop(sock):
                 except json.JSONDecodeError:
                     print(f"\nMesaj necunoscut: {line}")
     except Exception as e:
-        print(f"\nEroare receptie: {e}")
+       if "10054" in str(e) or "10053" in str(e):
+            print("\nServerul s-a inchis.")
+       else:
+            print(f"\nEroare receptie: {e}")
 
 
 def print_help():

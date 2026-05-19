@@ -89,22 +89,35 @@ def handle_acquire(client_id, sem_name):
         if sem["owner"] is None:
             sem["owner"] = client_id
             granted = True
+            already_owner = False
+        elif sem["owner"] == client_id:
+            granted = True
+            already_owner = True
         else:
-            if client_id not in sem["queue"] and client_id != sem["owner"]:
+            if client_id not in sem["queue"]:
                 sem["queue"].append(client_id)
             granted = False
+            already_owner = False
 
     with clients_lock:
         conn = clients[client_id]["conn"]
         client_name = clients[client_id]["name"]
 
     if granted:
-        log.info(f"{client_name} a primit semaforul '{sem_name}'")
-        send_msg(conn, {
-            "type": "grant",
-            "semaphore": sem_name,
-            "message": f"Ai primit accesul la '{sem_name}'"
-        })
+        if already_owner:
+            log.info(f"{client_name} deja detine semaforul '{sem_name}'")
+            send_msg(conn, {
+                "type": "info",
+                "semaphore": sem_name,
+                "message": f"Deja detii semaforul '{sem_name}'."
+            })
+        else:
+            log.info(f"{client_name} a primit semaforul '{sem_name}'")
+            send_msg(conn, {
+                "type": "grant",
+                "semaphore": sem_name,
+                "message": f"Ai primit accesul la '{sem_name}'"
+            })
     else:
         with semaphores_lock:
             coada = list(semaphores[sem_name]["queue"])
